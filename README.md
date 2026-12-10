@@ -196,3 +196,51 @@ This project uses the publicly available UCI Wine Quality dataset: https://archi
 ## Author
 
 **Ali Ahmadi** - https://github.com/aaliahmadi
+
+## Automated Docker Builds (GitHub Actions + GHCR)
+
+This repository uses GitHub Actions to automatically build the Docker image and publish it to the GitHub Container Registry (GHCR) on every push to `main`.
+
+### What this means
+
+- Source code + `Dockerfile` live in the repository (the "recipe")
+- GitHub Actions builds the image on every push (the "baker")
+- The finished image is stored in GHCR (the "warehouse")
+- Anyone can `docker pull` the image without cloning the repo or building anything
+
+### Workflow file
+
+    .github/workflows/docker-publish.yml
+
+Triggers on every push to `main`. Steps:
+
+1. Checkout the repository
+2. Log in to GHCR using the auto-provided `GITHUB_TOKEN`
+3. Extract image tags and labels from Git metadata
+4. Build the image and push it to GHCR
+
+### Published image
+
+    ghcr.io/aaliahmadi/wine-quality-api:latest
+
+Browse it under the **Packages** tab on the GitHub profile, linked to this repository.
+
+### Run the published image (no clone, no build)
+
+    docker pull ghcr.io/aaliahmadi/wine-quality-api:latest
+    docker run -d --name wine-api -p 9091:9091 ghcr.io/aaliahmadi/wine-quality-api:latest
+
+Then open http://127.0.0.1:9091/docs
+
+### Build locally vs pull from GHCR
+
+| Approach | Command | When to use |
+|---|---|---|
+| Build locally | docker build -t wine-api . | You changed code or the Dockerfile |
+| Pull from GHCR | docker pull ghcr.io/aaliahmadi/wine-quality-api:latest | You just want to run the API |
+
+If the GHCR package is private, authenticate first:
+
+    echo $GITHUB_TOKEN | docker login ghcr.io -u aaliahmadi --password-stdin
+
+Once the workflow has run successfully at least once, the image is available under the Packages tab of the repository.
