@@ -1,0 +1,11 @@
+myenv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.ipynb
+constraints.txt
+winequality-white.csv
+.DS_Store
+.git/
+.gitignore
+.vscode/
